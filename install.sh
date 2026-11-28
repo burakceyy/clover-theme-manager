@@ -5,6 +5,7 @@ REAL_USER="${SUDO_USER:-$USER}"
 REAL_HOME=$(getent passwd "$REAL_USER" | cut -d: -f6)
 ARCHIVE_DIR="$REAL_HOME/.clover-themes-archive"
 INSTALL_PATH="/usr/local/bin/clover-theme-manager"
+REPO_DIR="$(pwd)"
 
 if [ "$EUID" -ne 0 ]; then
   echo "Error: Please run the installer with sudo."
@@ -93,3 +94,13 @@ echo "Installation complete!"
 echo "Restart your terminal (or run 'source ~/.bashrc' / 'source ~/.zshrc')"
 echo "and simply type: clover-theme"
 echo "=========================================="
+
+# 4. Ask to delete cloned installation directory
+if [ -f "$REPO_DIR/clover-theme-manager.sh" ] && [ "$REPO_DIR" != "$REAL_HOME" ] && [ "$REPO_DIR" != "/" ]; then
+  echo ""
+  read -p "Do you want to remove the cloned installer folder ($REPO_DIR)? (y/n): " del_repo
+  if [[ "$del_repo" =~ ^[yY]$ ]]; then
+    cd /tmp && rm -rf "$REPO_DIR"
+    echo "[✓] Removed cloned folder: $REPO_DIR"
+  fi
+fi
