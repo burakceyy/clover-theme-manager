@@ -26,15 +26,52 @@ cp ./clover-theme-manager.sh "$INSTALL_PATH"
 chmod +x "$INSTALL_PATH"
 echo "[✓] Script installed to $INSTALL_PATH"
 
-# 2. Setup local theme archive and copy bundled themes if available
+# 2. Setup local theme archive and optionally download official CloverThemes
 mkdir -p "$ARCHIVE_DIR"
+chown -R "$REAL_USER":"$REAL_USER" "$ARCHIVE_DIR"
+
 if [ -d "./themes" ] && [ "$(ls -A ./themes 2>/dev/null)" ]; then
   cp -rn ./themes/* "$ARCHIVE_DIR/"
-  echo "[✓] Bundled theme archive copied to $ARCHIVE_DIR"
+  chown -R "$REAL_USER":"$REAL_USER" "$ARCHIVE_DIR"
+  echo "[✓] Local bundled themes copied to $ARCHIVE_DIR"
 else
-  echo "[✓] Empty theme archive created at $ARCHIVE_DIR"
+  read -p "Do you want to download & extract the official CloverHackyColor/CloverThemes collection? (y/n): " dl_themes
+  if [[ "$dl_themes" =~ ^[yY]$ ]]; then
+    if ! command -v curl >/dev/null 2>&1 || ! command -v unzip >/dev/null 2>&1; then
+      echo "[!] Error: 'curl' and 'unzip' are required to download and extract themes."
+      echo "    Please install them (e.g., sudo apt install curl unzip) and re-run, or manually extract themes to $ARCHIVE_DIR."
+    else
+      echo "Downloading official CloverThemes ZIP archive..."
+      TEMP_ZIP="/tmp/CloverThemes.zip"
+      TEMP_EXTRACT="/tmp/CloverThemes-extract"
+      rm -rf "$TEMP_ZIP" "$TEMP_EXTRACT"
+
+      if curl -fSL "https://github.com" -o "$TEMP_ZIP"; then
+        echo "Extracting themes..."
+        mkdir -p "$TEMP_EXTRACT"
+        unzip -q "$TEMP_ZIP" -d "$TEMP_EXTRACT"
+
+        # Copy only valid theme folders (containing theme.plist) to archive
+        count=0
+        for dir in "$TEMP_EXTRACT"/CloverThemes-master/*/; do
+          if [ -d "$dir" ] && [ -f "${dir}theme.plist" ]; then
+            cp -rn "$dir" "$ARCHIVE_DIR/"
+            ((count++))
+          fi
+        done
+
+        chown -R "$REAL_USER":"$REAL_USER" "$ARCHIVE_DIR"
+        rm -rf "$TEMP_ZIP" "$TEMP_EXTRACT"
+        echo "[✓] Extracted $count valid Clover themes into $ARCHIVE_DIR"
+      else
+        echo "[!] Failed to download archive. Check your internet connection."
+        rm -rf "$TEMP_ZIP" "$TEMP_EXTRACT"
+      fi
+    fi
+  else
+    echo "[✓] Empty theme archive created at $ARCHIVE_DIR"
+  fi
 fi
-chown -R "$REAL_USER":"$REAL_USER" "$ARCHIVE_DIR"
 
 # 3. Automatically add 'clover-theme' alias to Bash and Zsh configs
 ALIAS_CMD="alias clover-theme='sudo /usr/local/bin/clover-theme-manager'"
