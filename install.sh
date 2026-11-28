@@ -102,5 +102,6 @@ if [ -f "$REPO_DIR/clover-theme-manager.sh" ] && [ "$REPO_DIR" != "$REAL_HOME" ]
   if [[ "$del_repo" =~ ^[yY]$ ]]; then
     cd /tmp && rm -rf "$REPO_DIR"
     echo "[✓] Removed cloned folder: $REPO_DIR"
+    echo "[i] Important: Run 'cd ~' to return to your home directory."
   fi
 fi
