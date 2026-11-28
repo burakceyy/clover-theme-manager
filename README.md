@@ -20,7 +20,7 @@ An interactive, distribution-agnostic Bash CLI tool to automatically mount EFI, 
 
 1. Clone the repository:
    ```bash
-   git clone https://github.com
+   git clone https://github.com/burakceyy/clover-theme-manager
    cd clover-theme-manager
    ```
 
