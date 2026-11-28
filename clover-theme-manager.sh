@@ -1,5 +1,6 @@
 #!/bin/bash
 
+cd /tmp 2>/dev/null || exit 1
 REAL_USER="${SUDO_USER:-$USER}"
 REAL_HOME=$(getent passwd "$REAL_USER" | cut -d: -f6)
 ARCHIVE_DIR="$REAL_HOME/.clover-themes-archive"
