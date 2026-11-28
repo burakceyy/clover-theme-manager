@@ -1,5 +1,7 @@
 #!/bin/bash
 
+cd /tmp 2>/dev/null || exit 1
+
 # Detect the real user even when run with sudo
 REAL_USER="${SUDO_USER:-$USER}"
 REAL_HOME=$(getent passwd "$REAL_USER" | cut -d: -f6)
