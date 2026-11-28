@@ -3,6 +3,7 @@
 REAL_USER="${SUDO_USER:-$USER}"
 REAL_HOME=$(getent passwd "$REAL_USER" | cut -d: -f6)
 ARCHIVE_DIR="$REAL_HOME/.clover-themes-archive"
+INSTALL_PATH="/usr/local/bin/clover-theme-manager"
 
 TEMP_MOUNT="/tmp/clover-efi-mount"
 MOUNT_POINT=""
@@ -92,6 +93,7 @@ while true; do
   echo "  2) Install a new theme from local archive"
   echo "  3) Delete a theme from EFI"
   echo "  4) Reset to default (embedded) theme"
+  echo "  5) Uninstall Clover Theme Manager"
   echo "  0) Exit"
   echo "------------------------------------------"
   read -p "Enter your choice: " main_choice
@@ -250,6 +252,40 @@ while true; do
     4)
       apply_theme "embedded"
       pause_return
+      ;;
+
+    5)
+      echo "------------------------------------------"
+      read -p "Are you sure you want to uninstall Clover Theme Manager? (y/n): " confirm_uninst
+      if [[ "$confirm_uninst" =~ ^[yY]$ ]]; then
+        if [ -d "$ARCHIVE_DIR" ]; then
+          read -p "Do you also want to delete your local theme archive ($ARCHIVE_DIR)? (y/n): " del_arch
+          if [[ "$del_arch" =~ ^[yY]$ ]]; then
+            rm -rf "$ARCHIVE_DIR"
+            echo "[✓] Deleted theme archive: $ARCHIVE_DIR"
+          else
+            echo "[i] Kept theme archive: $ARCHIVE_DIR"
+          fi
+        fi
+
+        for rc_file in "$REAL_HOME/.bashrc" "$REAL_HOME/.zshrc"; do
+          if [ -f "$rc_file" ] && grep -q "clover-theme" "$rc_file"; then
+            sed -i '/# Clover Theme Manager Alias/d' "$rc_file"
+            sed -i '/alias clover-theme=/d' "$rc_file"
+            chown "$REAL_USER":"$REAL_USER" "$rc_file"
+            echo "[✓] Removed alias from $rc_file"
+          fi
+        done
+
+        rm -f "$INSTALL_PATH"
+        echo "[✓] Removed $INSTALL_PATH"
+        echo "------------------------------------------"
+        echo "Uninstallation complete! Restart your terminal or run 'unalias clover-theme'."
+        exit 0
+      else
+        echo "Uninstallation canceled."
+        pause_return
+      fi
       ;;
 
     0)
