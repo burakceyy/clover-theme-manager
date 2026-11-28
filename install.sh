@@ -46,7 +46,7 @@ else
       TEMP_EXTRACT="/tmp/CloverThemes-extract"
       rm -rf "$TEMP_ZIP" "$TEMP_EXTRACT"
 
-      if curl -fSL "https://github.com/CloverHackyColor/CloverThemes" -o "$TEMP_ZIP"; then
+      if curl -fSL "https://github.com/CloverHackyColor/CloverThemes.git" -o "$TEMP_ZIP"; then
         echo "Extracting themes..."
         mkdir -p "$TEMP_EXTRACT"
         unzip -q "$TEMP_ZIP" -d "$TEMP_EXTRACT"
